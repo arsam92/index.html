@@ -1,14 +1,1921 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" dir="ltr">
 <head>
-  <title>ماشین حساب</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsam Site | Personal Portfolio</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ============ CSS Variables ============ */
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #111128;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0d0;
+            --accent-cyan: #00e5ff;
+            --accent-purple: #b537f2;
+            --accent-pink: #ff2d95;
+            --accent-yellow: #ffd700;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --font-heading: 'Orbitron', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Light theme overrides */
+        body.light-theme {
+            --bg-primary: #f0f0f8;
+            --bg-secondary: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ============ Reset & Base ============ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color var(--transition), color var(--transition);
+            cursor: none;
+        }
+
+        /* ============ Canvas Backgrounds ============ */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        /* ============ Custom Cursor ============ */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-cyan);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--accent-purple);
+            background-color: transparent;
+            transition: transform 0.15s ease-out, width 0.3s, height 0.3s, border-color 0.3s;
+        }
+
+        @media (hover: none) {
+            body {
+                cursor: auto;
+            }
+            .cursor-dot,
+            .cursor-outline {
+                display: none;
+            }
+        }
+
+        /* ============ Preloader ============ */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .rocket-loader {
+            position: relative;
+            font-size: 4rem;
+            color: var(--accent-cyan);
+            animation: rocket-bounce 1s infinite ease-in-out;
+        }
+
+        .rocket-trail {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            width: 20px;
+            height: 40px;
+            background: linear-gradient(to top, transparent, var(--accent-purple));
+            transform: translateX(-50%);
+            border-radius: 50%;
+            filter: blur(8px);
+            animation: trail-flicker 0.5s infinite alternate;
+        }
+
+        @keyframes rocket-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+
+        @keyframes trail-flicker {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .preloader-text {
+            margin-top: 50px;
+            font-family: var(--font-heading);
+            letter-spacing: 3px;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            animation: pulse-text 1.5s infinite;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* ============ Navigation ============ */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: background var(--transition), box-shadow var(--transition);
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 10, 26, 0.8);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .nav-menu ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .nav-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color var(--transition);
+            position: relative;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: var(--accent-cyan);
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-cyan);
+            transition: width var(--transition);
+        }
+
+        .nav-menu a:hover::after,
+        .nav-menu a.active::after {
+            width: 100%;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .lang-btn,
+        .theme-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 8px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all var(--transition);
+        }
+
+        .lang-btn:hover,
+        .theme-btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+            border-color: transparent;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: var(--text-primary);
+            margin: 3px 0;
+            transition: all var(--transition);
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: var(--bg-secondary);
+                padding: 20px;
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+                transform: translateY(-150%);
+                transition: transform 0.4s ease;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            }
+
+            .nav-menu.active {
+                transform: translateY(0);
+            }
+
+            .nav-menu ul {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .hamburger.active span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+
+            .hamburger.active span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .hamburger.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(7px, -7px);
+            }
+        }
+
+        /* ============ Hero Section ============ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 100px 20px 80px;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink), var(--accent-cyan));
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradient-shift 4s linear infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .typewriter-cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: var(--accent-cyan);
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: transparent;
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.7);
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-purple);
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 20px rgba(181, 55, 242, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-purple);
+            color: #fff;
+            box-shadow: 0 0 40px rgba(181, 55, 242, 0.7);
+            transform: translateY(-3px);
+        }
+
+        .btn-small {
+            padding: 8px 20px;
+            font-size: 0.85rem;
+            border-radius: 20px;
+        }
+
+        .hero-info {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            color: var(--text-secondary);
+        }
+
+        .hero-info span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero-info a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .hero-info a:hover {
+            color: var(--accent-cyan);
+        }
+
+        .hero-planet {
+            position: absolute;
+            right: -100px;
+            bottom: -100px;
+            width: 300px;
+            height: 300px;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        .planet-sphere {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, var(--accent-purple), #2a0845);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: planet-rotate 15s linear infinite;
+            box-shadow: inset -20px -20px 40px rgba(0,0,0,0.5), 0 0 30px rgba(181, 55, 242, 0.5);
+        }
+
+        .planet-ring {
+            width: 260px;
+            height: 60px;
+            border: 3px solid rgba(255, 45, 149, 0.6);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-20deg);
+            box-shadow: 0 0 20px rgba(255, 45, 149, 0.4);
+        }
+
+        @keyframes planet-rotate {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* ============ Sections General ============ */
+        .section {
+            padding: 80px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 50px;
+            letter-spacing: 3px;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============ About Section ============ */
+        .about-content {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .about-avatar {
+            flex: 0 0 200px;
+        }
+
+        .about-avatar img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent-purple);
+            box-shadow: 0 0 30px rgba(181, 55, 242, 0.5);
+            animation: avatar-pulse 3s infinite;
+        }
+
+        @keyframes avatar-pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(181, 55, 242, 0.5); }
+            50% { box-shadow: 0 0 60px rgba(181, 55, 242, 0.9); }
+        }
+
+        .glitch-avatar {
+            position: relative;
+        }
+
+        .glitch-avatar::before,
+        .glitch-avatar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            opacity: 0.6;
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+
+        .glitch-avatar::before {
+            background: var(--accent-cyan);
+            animation: glitch-1 3s infinite;
+        }
+
+        .glitch-avatar::after {
+            background: var(--accent-pink);
+            animation: glitch-2 3s infinite;
+        }
+
+        @keyframes glitch-1 {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-3px, 2px); }
+            40% { transform: translate(3px, -2px); }
+            60% { transform: translate(-2px, -1px); }
+            80% { transform: translate(2px, 3px); }
+        }
+
+        @keyframes glitch-2 {
+            0%, 100% { transform: translate(0); }
+            25% { transform: translate(3px, -2px); }
+            50% { transform: translate(-3px, 2px); }
+            75% { transform: translate(2px, 1px); }
+        }
+
+        .about-text {
+            flex: 1;
+            min-width: 280px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .about-info-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-item i {
+            color: var(--accent-cyan);
+            width: 25px;
+        }
+
+        /* ============ Skills Section ============ */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .skill-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--glass-shadow);
+            transition: transform var(--transition), box-shadow var(--transition);
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .skill-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 229, 255, 0.2);
+        }
+
+        .skill-card i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--accent-cyan);
+        }
+
+        .skill-card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .skill-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .skill-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 5px;
+            transition: width 1s ease;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .typing-test {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .typing-test h3 {
+            margin-bottom: 10px;
+            font-family: var(--font-heading);
+        }
+
+        .typing-sentence {
+            font-size: 1.1rem;
+            margin: 15px 0;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        #typingInput {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+
+        #typingInput:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+
+        .typing-results {
+            margin-top: 10px;
+            font-weight: 600;
+            color: var(--accent-yellow);
+        }
+
+        /* ============ Projects Section ============ */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .project-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .project-card:hover {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .project-thumb {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .project-thumb i {
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+        }
+
+        .project-info {
+            padding: 20px;
+        }
+
+        .project-info h3 {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .project-info p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        /* ============ Modal ============ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 20000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            transform: scale(0.7) translateY(50px);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 50px rgba(0, 229, 255, 0.3);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--accent-pink);
+        }
+
+        .modal h3 {
+            font-family: var(--font-heading);
+            margin-bottom: 15px;
+            color: var(--accent-cyan);
+        }
+
+        .modal p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* ============ Contact Section ============ */
+        .contact-content {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .contact-info {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .contact-item i {
+            width: 30px;
+            color: var(--accent-cyan);
+            font-size: 1.3rem;
+        }
+
+        .contact-item a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .contact-item a:hover {
+            color: var(--accent-cyan);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .social-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            transition: all var(--transition);
+        }
+
+        .social-icon:hover {
+            background: var(--accent-purple);
+            border-color: transparent;
+            box-shadow: 0 0 20px rgba(181, 55, 242, 0.6);
+            transform: translateY(-5px);
+        }
+
+        .contact-form {
+            flex: 1.5;
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition);
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        /* ============ Footer ============ */
+        .footer {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 30px 20px;
+            position: relative;
+            overflow: hidden;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-left p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer-center canvas {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.15;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .live-clock {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+        }
+
+        .back-to-top {
+            background: var(--accent-purple);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #fff;
+            font-size: 1.2rem;
+            transition: all var(--transition);
+            box-shadow: 0 0 20px rgba(181, 55, 242, 0.4);
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 40px rgba(181, 55, 242, 0.8);
+        }
+
+        /* ============ Responsive ============ */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+            .hero-planet {
+                width: 200px;
+                height: 200px;
+                right: -80px;
+                bottom: -80px;
+            }
+            .planet-sphere {
+                width: 150px;
+                height: 150px;
+            }
+            .planet-ring {
+                width: 190px;
+                height: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            .hero-info {
+                gap: 15px;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            .nav-menu ul {
+                gap: 10px;
+            }
+        }
+    </style>
 </head>
 <body>
-  <h1>ماشین حساب ساده</h1>
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="rocket-loader">
+            <i class="fas fa-rocket"></i>
+            <div class="rocket-trail"></div>
+        </div>
+        <p class="preloader-text" data-i18n="loading">Loading...</p>
+    </div>
 
-  <input type="text" id="num1" placeholder="عدد اول">
-  <input type="text" id="num2" placeholder="عدد دوم">
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-outline" id="cursorOutline"></div>
 
-  <p id="result"></p>
+    <!-- Starfield Background Canvas -->
+    <canvas id="starfield"></canvas>
+    <!-- Click Particle Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Navigation -->
+    <header class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#home" class="logo">Arsam<span>Site</span></a>
+            <nav class="nav-menu" id="navMenu">
+                <ul>
+                    <li><a href="#home" data-i18n="nav_home">Home</a></li>
+                    <li><a href="#about" data-i18n="nav_about">About</a></li>
+                    <li><a href="#skills" data-i18n="nav_skills">Skills</a></li>
+                    <li><a href="#projects" data-i18n="nav_projects">Projects</a></li>
+                    <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-controls">
+                <button id="langToggle" class="lang-btn">فارسی</button>
+                <button id="themeToggle" class="theme-btn"><i class="fas fa-moon"></i></button>
+                <div class="hamburger" id="hamburger">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title" id="heroTitle">Hi, I'm <span class="gradient-text" id="typewriter"></span></h1>
+            <p class="hero-subtitle" data-i18n="hero_subtitle">Roblox Developer & Lua Programmer</p>
+            <div class="hero-cta">
+                <a href="#projects" class="btn btn-primary" data-i18n="hero_btn_projects">View My Projects</a>
+                <a href="#contact" class="btn btn-secondary" data-i18n="hero_btn_contact">Contact Me</a>
+            </div>
+            <div class="hero-info">
+                <span><i class="fas fa-map-marker-alt"></i> Tehran, Iran</span>
+                <span><i class="fas fa-phone"></i> <a href="tel:+989125542454">+98 912 554 2454</a></span>
+            </div>
+        </div>
+        <div class="hero-planet" aria-hidden="true">
+            <div class="planet-sphere"></div>
+            <div class="planet-ring"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section about">
+        <div class="container">
+            <h2 class="section-title" data-i18n="about_title">About Me</h2>
+            <div class="about-content">
+                <div class="about-avatar glitch-avatar">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23222'/%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' fill='%23fff'%3E👨‍💻%3C/text%3E%3C/svg%3E" alt="Arsam Avatar">
+                </div>
+                <div class="about-text">
+                    <p data-i18n="about_paragraph">I'm Arsam, a passionate developer from Tehran. I specialize in Roblox game development using Lua, and I love creating immersive experiences. I also enjoy building web applications and exploring new technologies. When I'm not coding, I'm probably playing games or learning about space.</p>
+                    <div class="about-info-grid">
+                        <div class="info-item"><i class="fas fa-location-dot"></i><span data-i18n="about_location">Tehran, Iran</span></div>
+                        <div class="info-item"><i class="fas fa-code"></i><span data-i18n="about_focus">Game Development</span></div>
+                        <div class="info-item"><i class="fas fa-language"></i><span data-i18n="about_languages">Persian, English</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="section skills">
+        <div class="container">
+            <h2 class="section-title" data-i18n="skills_title">My Skills</h2>
+            <div class="skills-grid">
+                <div class="skill-card tilt" data-tilt>
+                    <i class="fas fa-gamepad"></i>
+                    <h3>Lua</h3>
+                    <div class="skill-bar"><div class="skill-progress" style="width:95%"></div></div>
+                </div>
+                <div class="skill-card tilt" data-tilt>
+                    <i class="fas fa-cubes"></i>
+                    <h3>Roblox Studio</h3>
+                    <div class="skill-bar"><div class="skill-progress" style="width:90%"></div></div>
+                </div>
+                <div class="skill-card tilt" data-tilt>
+                    <i class="fab fa-html5"></i>
+                    <h3>HTML</h3>
+                    <div class="skill-bar"><div class="skill-progress" style="width:85%"></div></div>
+                </div>
+                <div class="skill-card tilt" data-tilt>
+                    <i class="fab fa-css3-alt"></i>
+                    <h3>CSS</h3>
+                    <div class="skill-bar"><div class="skill-progress" style="width:80%"></div></div>
+                </div>
+                <div class="skill-card tilt" data-tilt>
+                    <i class="fab fa-js"></i>
+                    <h3>JavaScript</h3>
+                    <div class="skill-bar"><div class="skill-progress" style="width:70%"></div></div>
+                </div>
+                <div class="skill-card tilt" data-tilt>
+                    <i class="fas fa-terminal"></i>
+                    <h3>TypeScript</h3>
+                    <div class="skill-bar"><div class="skill-progress" style="width:60%"></div></div>
+                </div>
+            </div>
+            <!-- Typing Test Mini-Game -->
+            <div class="typing-test">
+                <h3 data-i18n="typing_test_title">Typing Speed Test</h3>
+                <p data-i18n="typing_test_prompt">Type this sentence:</p>
+                <p class="typing-sentence" id="typingSentence">The quick brown fox jumps over the lazy dog.</p>
+                <input type="text" id="typingInput" placeholder="Start typing..." autocomplete="off">
+                <div class="typing-results">
+                    <span data-i18n="typing_wpm">WPM: </span><span id="wpm">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="section projects">
+        <div class="container">
+            <h2 class="section-title" data-i18n="projects_title">My Projects</h2>
+            <div class="projects-grid">
+                <!-- Roblox Project -->
+                <div class="project-card tilt" data-tilt data-project="roblox">
+                    <div class="project-thumb" style="background: linear-gradient(135deg, #6a11cb, #2575fc);">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <div class="project-info">
+                        <h3 data-i18n="project1_title">Roblox Game Development</h3>
+                        <p data-i18n="project1_desc">Created immersive games using Lua scripting, including multiplayer features, custom GUIs, and game mechanics.</p>
+                        <button class="btn btn-small btn-view" data-i18n="view_details">View Details</button>
+                    </div>
+                </div>
+                <!-- Weather App Project -->
+                <div class="project-card tilt" data-tilt data-project="weather">
+                    <div class="project-thumb" style="background: linear-gradient(135deg, #00c6ff, #0072ff);">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <div class="project-info">
+                        <h3 data-i18n="project2_title">Weather App</h3>
+                        <p data-i18n="project2_desc">A responsive weather application using JavaScript and OpenWeather API. Features geolocation and 7-day forecast.</p>
+                        <button class="btn btn-small btn-view" data-i18n="view_details">View Details</button>
+                    </div>
+                </div>
+                <!-- Space Invaders Clone -->
+                <div class="project-card tilt" data-tilt data-project="spaceinvaders">
+                    <div class="project-thumb" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24);">
+                        <i class="fas fa-space-shuttle"></i>
+                    </div>
+                    <div class="project-info">
+                        <h3 data-i18n="project3_title">Space Invaders Clone</h3>
+                        <p data-i18n="project3_desc">Classic arcade game built with HTML5 Canvas and JavaScript. Includes sound effects and high score tracking.</p>
+                        <button class="btn btn-small btn-view" data-i18n="view_details">View Details</button>
+                    </div>
+                </div>
+                <!-- Personal Blog -->
+                <div class="project-card tilt" data-tilt data-project="blog">
+                    <div class="project-thumb" style="background: linear-gradient(135deg, #f7971e, #ffd200);">
+                        <i class="fas fa-blog"></i>
+                    </div>
+                    <div class="project-info">
+                        <h3 data-i18n="project4_title">Personal Blog</h3>
+                        <p data-i18n="project4_desc">A minimalist blog platform with markdown support, built using React and Node.js.</p>
+                        <button class="btn btn-small btn-view" data-i18n="view_details">View Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section contact">
+        <div class="container">
+            <h2 class="section-title" data-i18n="contact_title">Contact Me</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <a href="tel:+989125542454">+98 912 554 2454</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:arsam@example.com">arsam@example.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span data-i18n="contact_location">Tehran, Iran</span>
+                    </div>
+                    <div class="social-links">
+                        <a href="#" class="social-icon" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="#" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <form id="contactForm" class="contact-form">
+                    <div class="form-group">
+                        <input type="text" id="name" placeholder="Your Name" data-i18n="form_name_placeholder" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="email" placeholder="Your Email" data-i18n="form_email_placeholder" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="message" rows="5" placeholder="Your Message" data-i18n="form_message_placeholder" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="form_submit">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-left">
+                <p>&copy; 2025 Arsam Site. <span data-i18n="footer_rights">All rights reserved.</span></p>
+            </div>
+            <div class="footer-center">
+                <canvas id="matrixCanvas"></canvas>
+            </div>
+            <div class="footer-right">
+                <div class="live-clock" id="liveClock">--:--:--</div>
+                <button id="backToTop" class="back-to-top"><i class="fas fa-rocket"></i></button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Project Modals -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <h3 id="modalTitle"></h3>
+            <p id="modalDescription"></p>
+            <div class="modal-links">
+                <a href="#" class="btn btn-small" id="modalDemo" target="_blank">Demo</a>
+                <a href="#" class="btn btn-small" id="modalCode" target="_blank">Code</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ DOM Elements ============
+        const body = document.body;
+        const preloader = document.getElementById('preloader');
+        const starfieldCanvas = document.getElementById('starfield');
+        const particleCanvas = document.getElementById('particleCanvas');
+        const cursorDot = document.getElementById('cursorDot');
+        const cursorOutline = document.getElementById('cursorOutline');
+        const navbar = document.querySelector('.navbar');
+        const hamburger = document.getElementById('hamburger');
+        const navMenu = document.getElementById('navMenu');
+        const langToggle = document.getElementById('langToggle');
+        const themeToggle = document.getElementById('themeToggle');
+        const backToTop = document.getElementById('backToTop');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalClose = document.getElementById('modalClose');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDescription = document.getElementById('modalDescription');
+        const modalDemo = document.getElementById('modalDemo');
+        const modalCode = document.getElementById('modalCode');
+        const liveClock = document.getElementById('liveClock');
+        const matrixCanvas = document.getElementById('matrixCanvas');
+        const typingInput = document.getElementById('typingInput');
+        const typingSentence = document.getElementById('typingSentence');
+        const wpmDisplay = document.getElementById('wpm');
+
+        // ============ Language Data ============
+        const translations = {
+            en: {
+                loading: 'Loading...',
+                nav_home: 'Home',
+                nav_about: 'About',
+                nav_skills: 'Skills',
+                nav_projects: 'Projects',
+                nav_contact: 'Contact',
+                hero_subtitle: 'Roblox Developer & Lua Programmer',
+                hero_btn_projects: 'View My Projects',
+                hero_btn_contact: 'Contact Me',
+                about_title: 'About Me',
+                about_paragraph: "I'm Arsam, a passionate developer from Tehran. I specialize in Roblox game development using Lua, and I love creating immersive experiences. I also enjoy building web applications and exploring new technologies. When I'm not coding, I'm probably playing games or learning about space.",
+                about_location: 'Tehran, Iran',
+                about_focus: 'Game Development',
+                about_languages: 'Persian, English',
+                skills_title: 'My Skills',
+                typing_test_title: 'Typing Speed Test',
+                typing_test_prompt: 'Type this sentence:',
+                typing_wpm: 'WPM: ',
+                projects_title: 'My Projects',
+                project1_title: 'Roblox Game Development',
+                project1_desc: 'Created immersive games using Lua scripting, including multiplayer features, custom GUIs, and game mechanics.',
+                project2_title: 'Weather App',
+                project2_desc: 'A responsive weather application using JavaScript and OpenWeather API. Features geolocation and 7-day forecast.',
+                project3_title: 'Space Invaders Clone',
+                project3_desc: 'Classic arcade game built with HTML5 Canvas and JavaScript. Includes sound effects and high score tracking.',
+                project4_title: 'Personal Blog',
+                project4_desc: 'A minimalist blog platform with markdown support, built using React and Node.js.',
+                view_details: 'View Details',
+                contact_title: 'Contact Me',
+                contact_location: 'Tehran, Iran',
+                form_name_placeholder: 'Your Name',
+                form_email_placeholder: 'Your Email',
+                form_message_placeholder: 'Your Message',
+                form_submit: 'Send Message',
+                footer_rights: 'All rights reserved.',
+                modal_close: 'Close',
+                modal_demo: 'Demo',
+                modal_code: 'Code',
+            },
+            fa: {
+                loading: 'در حال بارگذاری...',
+                nav_home: 'خانه',
+                nav_about: 'درباره من',
+                nav_skills: 'مهارت‌ها',
+                nav_projects: 'پروژه‌ها',
+                nav_contact: 'تماس',
+                hero_subtitle: 'توسعه‌دهنده روبلاکس و برنامه‌نویس Lua',
+                hero_btn_projects: 'مشاهده پروژه‌ها',
+                hero_btn_contact: 'تماس با من',
+                about_title: 'درباره من',
+                about_paragraph: 'من ارسام هستم، یک توسعه‌دهنده مشتاق از تهران. من در توسعه بازی روبلاکس با استفاده از Lua تخصص دارم و عاشق خلق تجربه‌های فراگیر هستم. همچنین از ساخت برنامه‌های وب و کشف فناوری‌های جدید لذت می‌برم. وقتی کدنویسی نمی‌کنم، احتمالاً در حال بازی کردن یا یادگیری درباره فضا هستم.',
+                about_location: 'تهران، ایران',
+                about_focus: 'توسعه بازی',
+                about_languages: 'فارسی، انگلیسی',
+                skills_title: 'مهارت‌های من',
+                typing_test_title: 'تست سرعت تایپ',
+                typing_test_prompt: 'این جمله را تایپ کنید:',
+                typing_wpm: 'سرعت تایپ: ',
+                projects_title: 'پروژه‌های من',
+                project1_title: 'توسعه بازی روبلاکس',
+                project1_desc: 'ساخت بازی‌های جذاب با استفاده از اسکریپت Lua، شامل قابلیت‌های چندنفره، رابط کاربری سفارشی و مکانیک‌های بازی.',
+                project2_title: 'برنامه آب و هوا',
+                project2_desc: 'یک برنامه آب و هوای واکنش‌گرا با استفاده از جاوااسکریپت و API آب و هوا. دارای موقعیت جغرافیایی و پیش‌بینی ۷ روزه.',
+                project3_title: 'کلون مهاجمان فضایی',
+                project3_desc: 'بازی آرکید کلاسیک ساخته شده با HTML5 Canvas و جاوااسکریپت. شامل جلوه‌های صوتی و ذخیره امتیاز بالا.',
+                project4_title: 'وبلاگ شخصی',
+                project4_desc: 'پلتفرم وبلاگ مینیمالیستی با پشتیبانی از مارک‌داون، ساخته شده با React و Node.js.',
+                view_details: 'جزئیات بیشتر',
+                contact_title: 'تماس با من',
+                contact_location: 'تهران، ایران',
+                form_name_placeholder: 'نام شما',
+                form_email_placeholder: 'ایمیل شما',
+                form_message_placeholder: 'پیام شما',
+                form_submit: 'ارسال پیام',
+                footer_rights: 'تمامی حقوق محفوظ است.',
+                modal_close: 'بستن',
+                modal_demo: 'نمونه',
+                modal_code: 'کد',
+            }
+        };
+
+        // ============ State ============
+        let currentLanguage = 'en';
+        let typingStartTime = null;
+        let typedChars = 0;
+        let targetSentence = "The quick brown fox jumps over the lazy dog.";
+        let easterEggBuffer = '';
+
+        // ============ Preloader ============
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+                startTypewriter();
+            }, 2000);
+        });
+
+        // ============ Typewriter Effect ============
+        const typewriterElement = document.getElementById('typewriter');
+        const typewriterText = 'Arsam';
+        let typewriterIndex = 0;
+
+        function startTypewriter() {
+            const typeInterval = setInterval(() => {
+                if (typewriterIndex < typewriterText.length) {
+                    typewriterElement.textContent += typewriterText.charAt(typewriterIndex);
+                    typewriterIndex++;
+                } else {
+                    clearInterval(typeInterval);
+                    const cursorSpan = document.createElement('span');
+                    cursorSpan.classList.add('typewriter-cursor');
+                    typewriterElement.appendChild(cursorSpan);
+                }
+            }, 150);
+        }
+
+        // ============ Starfield Background ============
+        const starCtx = starfieldCanvas.getContext('2d');
+        let stars = [];
+        let starfieldWidth, starfieldHeight;
+
+        function initStarfield() {
+            starfieldWidth = starfieldCanvas.width = window.innerWidth;
+            starfieldHeight = starfieldCanvas.height = window.innerHeight;
+            stars = [];
+            const starCount = Math.floor(starfieldWidth * starfieldHeight / 1000);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * starfieldWidth,
+                    y: Math.random() * starfieldHeight,
+                    radius: Math.random() * 1.5 + 0.5,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.002 + 0.001,
+                    twinkleSpeed: Math.random() * 0.02 + 0.005,
+                });
+            }
+        }
+
+        function drawStarfield() {
+            starCtx.clearRect(0, 0, starfieldWidth, starfieldHeight);
+            stars.forEach(star => {
+                star.alpha += star.twinkleSpeed * (Math.random() > 0.5 ? 1 : -1);
+                if (star.alpha > 1) star.alpha = 1;
+                if (star.alpha < 0.2) star.alpha = 0.2;
+                starCtx.beginPath();
+                starCtx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                starCtx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+                starCtx.fill();
+            });
+            requestAnimationFrame(drawStarfield);
+        }
+
+        window.addEventListener('resize', initStarfield);
+        initStarfield();
+        drawStarfield();
+
+        // ============ Particle Effects (Click) ============
+        const particleCtx = particleCanvas.getContext('2d');
+        let particles = [];
+        particleCanvas.width = window.innerWidth;
+        particleCanvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            particleCanvas.width = window.innerWidth;
+            particleCanvas.height = window.innerHeight;
+        });
+
+        document.addEventListener('click', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            for (let i = 0; i < 30; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8,
+                    radius: Math.random() * 4 + 2,
+                    alpha: 1,
+                    color: `hsl(${Math.random() * 360}, 100%, 60%)`,
+                    life: 0,
+                    maxLife: Math.random() * 30 + 20,
+                });
+            }
+        });
+
+        function animateParticles() {
+            particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.2;
+                p.life++;
+                p.alpha = 1 - p.life / p.maxLife;
+                if (p.life >= p.maxLife || p.alpha <= 0) {
+                    particles.splice(index, 1);
+                    return;
+                }
+                particleCtx.beginPath();
+                particleCtx.arc(p.x, p.y, p.radius * p.alpha, 0, Math.PI * 2);
+                particleCtx.fillStyle = p.color.replace(')', `, ${p.alpha})`).replace('hsl', 'hsla');
+                particleCtx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ============ Custom Cursor ============
+        document.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            setTimeout(() => {
+                cursorOutline.style.left = e.clientX + 'px';
+                cursorOutline.style.top = e.clientY + 'px';
+            }, 50);
+        });
+
+        document.querySelectorAll('a, button, .project-card, .skill-card, input, textarea').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.borderColor = 'var(--accent-pink)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.borderColor = 'var(--accent-purple)';
+            });
+        });
+
+        // ============ Smooth Scrolling ============
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    const offsetTop = targetElement.getBoundingClientRect().top + window.pageYOffset - 70;
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                    navMenu.classList.remove('active');
+                    hamburger.classList.remove('active');
+                }
+            });
+        });
+
+        // ============ Scroll Event ============
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+            if (window.scrollY > 500) {
+                backToTop.style.display = 'block';
+            } else {
+                backToTop.style.display = 'none';
+            }
+        });
+
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        backToTop.style.display = 'none';
+
+        // ============ Intersection Observer for Scroll Animations ============
+        const fadeElements = document.querySelectorAll('.section, .project-card, .skill-card, .about-content');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        fadeElements.forEach(el => el.classList.add('fade-in'));
+        document.querySelectorAll('.section').forEach(section => observer.observe(section));
+        document.querySelectorAll('.project-card, .skill-card, .about-content').forEach(el => observer.observe(el));
+
+        // ============ Card Tilt Effect ============
+        document.querySelectorAll('.tilt').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+            });
+        });
+
+        // ============ Project Modals ============
+        const projectDetails = {
+            roblox: {
+                title: { en: 'Roblox Game Development', fa: 'توسعه بازی روبلاکس' },
+                description: {
+                    en: 'Developed multiple Roblox games using Lua. Implemented multiplayer features, custom GUIs, inventory systems, and game mechanics. Worked on both server and client scripts for optimized performance. Created immersive environments and interactive gameplay.',
+                    fa: 'چندین بازی روبلاکس با استفاده از Lua توسعه داده‌ام. قابلیت‌های چندنفره، رابط کاربری سفارشی، سیستم موجودی و مکانیک‌های بازی را پیاده‌سازی کرده‌ام. روی اسکریپت‌های سرور و کلاینت برای عملکرد بهینه کار کرده‌ام. محیط‌های غوطه‌ور و گیم‌پلی تعاملی ایجاد کرده‌ام.'
+                },
+                demo: '#',
+                code: '#'
+            },
+            weather: {
+                title: { en: 'Weather App', fa: 'برنامه آب و هوا' },
+                description: {
+                    en: 'A responsive weather application built with JavaScript, HTML, and CSS. Uses OpenWeather API to fetch real-time weather data. Features geolocation, 7-day forecast, and dynamic backgrounds based on weather conditions.',
+                    fa: 'یک برنامه آب و هوای واکنش‌گرا ساخته شده با جاوااسکریپت، HTML و CSS. از API آب و هوا برای دریافت داده‌های لحظه‌ای استفاده می‌کند. دارای موقعیت جغرافیایی، پیش‌بینی ۷ روزه و پس‌زمینه‌های پویا بر اساس شرایط آب و هوایی است.'
+                },
+                demo: '#',
+                code: '#'
+            },
+            spaceinvaders: {
+                title: { en: 'Space Invaders Clone', fa: 'کلون مهاجمان فضایی' },
+                description: {
+                    en: 'Classic arcade game recreated using HTML5 Canvas and JavaScript. Includes player movement, enemy AI, bullet collisions, sound effects, and high score persistence via localStorage.',
+                    fa: 'بازی آرکید کلاسیک بازسازی شده با استفاده از HTML5 Canvas و جاوااسکریپت. شامل حرکت بازیکن، هوش مصنوعی دشمن، برخورد گلوله، جلوه‌های صوتی و ذخیره امتیاز بالا با localStorage است.'
+                },
+                demo: '#',
+                code: '#'
+            },
+            blog: {
+                title: { en: 'Personal Blog', fa: 'وبلاگ شخصی' },
+                description: {
+                    en: 'A minimalist blog platform with markdown support. Built with React on the frontend and Node.js/Express backend. Features user authentication, CRUD operations, and responsive design.',
+                    fa: 'یک پلتفرم وبلاگ مینیمالیستی با پشتیبانی از مارک‌داون. ساخته شده با React در فرانت‌اند و Node.js/Express در بک‌اند. دارای احراز هویت کاربر، عملیات CRUD و طراحی واکنش‌گرا است.'
+                },
+                demo: '#',
+                code: '#'
+            }
+        };
+
+        document.querySelectorAll('.btn-view').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const card = btn.closest('.project-card');
+                const projectKey = card.dataset.project;
+                const details = projectDetails[projectKey];
+                if (details) {
+                    modalTitle.textContent = details.title[currentLanguage];
+                    modalDescription.textContent = details.description[currentLanguage];
+                    modalDemo.href = details.demo;
+                    modalCode.href = details.code;
+                    modalOverlay.classList.add('active');
+                    body.style.overflow = 'hidden';
+                }
+            });
+        });
+
+        modalClose.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            body.style.overflow = 'auto';
+        }
+
+        // ============ Language Toggle ============
+        function applyLanguage(lang) {
+            currentLanguage = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+            langToggle.textContent = lang === 'en' ? 'فارسی' : 'English';
+            if (modalOverlay.classList.contains('active')) {
+                closeModal();
+            }
+        }
+
+        langToggle.addEventListener('click', () => {
+            const newLang = currentLanguage === 'en' ? 'fa' : 'en';
+            body.style.opacity = 0;
+            setTimeout(() => {
+                applyLanguage(newLang);
+                body.style.opacity = 1;
+            }, 300);
+        });
+
+        applyLanguage('en');
+
+        // ============ Theme Toggle ============
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-theme');
+            const icon = themeToggle.querySelector('i');
+            if (body.classList.contains('light-theme')) {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+        });
+
+        // ============ Live Clock (Tehran Time) ============
+        function updateClock() {
+            const tehranTime = new Date().toLocaleTimeString('en-US', {
+                timeZone: 'Asia/Tehran',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            liveClock.textContent = tehranTime;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ============ Matrix Rain in Footer ============
+        const matrixCtx = matrixCanvas.getContext('2d');
+        let matrixColumns = [];
+        const matrixCharacters = 'アカサタナハマヤラワ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+        function initMatrix() {
+            matrixCanvas.width = matrixCanvas.offsetWidth;
+            matrixCanvas.height = matrixCanvas.offsetHeight;
+            const fontSize = 14;
+            const columns = Math.floor(matrixCanvas.width / fontSize);
+            matrixColumns = [];
+            for (let i = 0; i < columns; i++) {
+                matrixColumns.push(Math.floor(Math.random() * matrixCanvas.height / fontSize));
+            }
+        }
+
+        function drawMatrix() {
+            matrixCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            const fontSize = 14;
+            matrixCtx.font = fontSize + 'px monospace';
+            for (let i = 0; i < matrixColumns.length; i++) {
+                const char = matrixCharacters.charAt(Math.floor(Math.random() * matrixCharacters.length));
+                const x = i * fontSize;
+                const y = matrixColumns[i] * fontSize;
+                matrixCtx.fillStyle = '#0f0';
+                matrixCtx.fillText(char, x, y);
+                if (y > matrixCanvas.height && Math.random() > 0.975) {
+                    matrixColumns[i] = 0;
+                } else {
+                    matrixColumns[i]++;
+                }
+            }
+        }
+
+        window.addEventListener('resize', initMatrix);
+        initMatrix();
+        setInterval(drawMatrix, 50);
+
+        // ============ Typing Test ============
+        typingInput.addEventListener('input', () => {
+            if (!typingStartTime) {
+                typingStartTime = new Date();
+            }
+            const typedText = typingInput.value;
+            const target = targetSentence;
+            let correctChars = 0;
+            for (let i = 0; i < typedText.length && i < target.length; i++) {
+                if (typedText[i] === target[i]) {
+                    correctChars++;
+                }
+            }
+            typedChars = correctChars;
+            const elapsed = (new Date() - typingStartTime) / 1000 / 60;
+            const words = typedChars / 5;
+            const wpm = Math.round(words / elapsed);
+            wpmDisplay.textContent = wpm;
+            if (typedText === target) {
+                typingInput.disabled = true;
+                wpmDisplay.textContent = wpm + ' (Completed!)';
+            }
+        });
+
+        typingInput.addEventListener('focus', () => {
+            if (typingInput.value === targetSentence) {
+                typingInput.value = '';
+                typingStartTime = null;
+                wpmDisplay.textContent = '0';
+            }
+        });
+
+        // ============ Easter Egg: Type "arsam" ============
+        document.addEventListener('keydown', (e) => {
+            easterEggBuffer += e.key.toLowerCase();
+            if (easterEggBuffer.length > 10) easterEggBuffer = easterEggBuffer.slice(-10);
+            if (easterEggBuffer.includes('arsam')) {
+                easterEggBuffer = '';
+                triggerEasterEgg();
+            }
+        });
+
+        function triggerEasterEgg() {
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    particles.push({
+                        x: Math.random() * window.innerWidth,
+                        y: window.innerHeight,
+                        vx: (Math.random() - 0.5) * 10,
+                        vy: -Math.random() * 15 - 5,
+                        radius: Math.random() * 5 + 2,
+                        alpha: 1,
+                        color: `hsl(${Math.random() * 360}, 100%, 60%)`,
+                        life: 0,
+                        maxLife: 40,
+                    });
+                }, i * 10);
+            }
+            alert('🚀 Easter Egg Found!');
+        }
+
+        // ============ Contact Form (Simulate submission) ============
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const form = e.target;
+            form.style.opacity = 0.5;
+            setTimeout(() => {
+                form.style.opacity = 1;
+                form.reset();
+                alert('✈️ Message sent! (Simulation)');
+            }, 500);
+        });
+    </script>
 </body>
 </html>
